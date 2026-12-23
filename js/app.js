@@ -135,7 +135,7 @@
   function wait() {
     el(`<div class="screen"><h1>Szia, ${C.players[role]}!</h1>
       <p>Várjuk ${role === 0 ? C.players[1] : C.players[0]} telefonját…</p>
-      <p id="dup"></p><button class="link" id="back">Mégsem ${C.players[role]} vagyok</button>
+      <p id="dup"></p><p id="net" style="font-size:13px;opacity:.7"></p><button class="link" id="back">Mégsem ${C.players[role]} vagyok</button>
       <button class="link" id="solo">Nem jön össze? Játsszunk egy telefonon</button></div>`);
     on("back", () => { role = null; save(); go("start"); });
     on("solo", () => { role = "solo"; save(); go("call"); });
@@ -213,7 +213,11 @@
   const pinsView = () => role !== "solo" && !iThrow();
 
   function refresh() {
-    if (screen === "wait" && peerOn()) return go("call");
+    if (screen === "wait") {
+      if (peerOn()) return go("call");
+      const n = links.filter((c) => c.connected).length, el = document.getElementById("net");
+      if (el) el.textContent = n ? `Szerverkapcsolat rendben (${n}/${links.length})` : "Nincs szerverkapcsolat. Próbáljatok másik netet (wifi vagy mobilnet).";
+    }
     if (screen !== "lane") return;
     const dot = document.getElementById("dot"), hint = document.getElementById("hint");
     dot.textContent = role === "solo" ? "Egy telefonos mód" : peerOn() ? "● kapcsolódva" : "○ keressük a másik telefont…";
